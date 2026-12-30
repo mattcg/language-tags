@@ -432,6 +432,27 @@ describe('Tag', function () {
 		assert(!new Tag('en-x-morethaneightchars').valid());
 	});
 
+	it('tag.valid() returns false if a subtag is empty', function() {
+		['en-', '-en', 'en--US', 'de--1996', 'en-a-bbb-', 'en-x--a'].forEach(function(tag) {
+			assert(!new Tag(tag).valid(), tag);
+		});
+		assert.equal(new Tag('en--US').errors()[0].message, 'Empty subtag in \'en--us\'.');
+	});
+
+	it('tag.valid() returns false if a subtag has a character other than a letter or digit', function() {
+		assert(!new Tag('en-a-k#g').valid());
+		assert(!new Tag('en-x-a_b').valid());
+	});
+
+	it('tag.valid() returns false if a singleton is not followed by a subtag', function() {
+		['en-Z', 'en-a', 'en-x', 'en-US-x', 'en-a-b-cc', 'en-a-x-foo', 'en-a-bbb-c'].forEach(function(tag) {
+			assert(!new Tag(tag).valid(), tag);
+		});
+		['en-a-bbb', 'en-a-bbb-c-dd', 'en-x-a', 'en-x-a-b', 'en-a-bbb-x-c'].forEach(function(tag) {
+			assert(new Tag(tag).valid(), tag);
+		});
+	});
+
 	it('tag.valid() returns false if script subtag is same as language suppress-script', function() {
 		assert(!new Tag('en-Latn').valid());
 		assert(!new Tag('en-GB-Latn').valid());
